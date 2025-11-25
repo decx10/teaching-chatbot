@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-12 Tutor Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+            /* Light gray background */
+        }
+
+        #chatbox {
+            max-height: 400px;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow-y: scroll;
+            padding: 1rem;
+            background-color: #fff;
+            /* White chatbox background */
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .bot-message {
+            background-color: #edf2f7;
+            /* Light gray for bot messages */
+            text-align: left;
+        }
+
+        .user-message {
+            background-color: #dbeafe;
+            /* Light blue for user messages */
+            text-align: right;
+        }
+
+        .input-group {
+            display: flex;
+            margin-top: 1rem;
+        }
+
+        .input-group input[type="text"] {
+            border-radius: 0.5rem 0 0 0.5rem;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            flex-grow: 1;
+            outline: none;
+        }
+
+        .input-group button {
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        /* Typing indicator dots */
+        .typing-indicator {
+            display: inline-block;
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background-color: #bbb;
+            animation: typing 1s linear infinite alternate;
+        }
+
+        .typing-indicator:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0% {
+                opacity: 0.2;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(-3px);
+            }
+        }
+
+        /* Subject Selection Grid */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .subject-card {
+            background-color: #fff;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .subject-card i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #4f46e5;
+            /* Indigo color */
+        }
+
+        /* Options Buttons */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .options-grid button {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+
+        .options-grid button.ask-question {
+            background-color: #34d399;
+            /* Green */
+            color: #fff;
+        }
+
+        .options-grid button.new-subject {
+            background-color: #facc15;
+            /* Yellow */
+            color: #374151;
+        }
+
+        .options-grid button.end-chat {
+            background-color: #f43f5e;
+            /* Red */
+            color: #fff;
+        }
+
+        .options-grid button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body class="bg-blue-50 font-sans">
+    <div class="container mx-auto mt-6 p-4 md:p-8 bg-white rounded-lg shadow-xl max-w-lg">
+        <h1 class="text-2xl text-indigo-500 text-center mb-4"><i class="fas fa-graduation-cap"></i> K-12 Tutor Chatbot</h1>
+
+        <div id="chatbox">
+            <div class="message bot-message">Hello! What subject would you like to discuss today?</div>
+        </div>
+
+        <div id="subjectSelectDiv" class="mt-4" style="display: block;">
+            <label class="block text-gray-700 text-sm font-bold mb-2"><i class="fas fa-book"></i> Select a Subject:</label>
+            <div class="subject-grid">
+                <div class="subject-card" onclick="startChat('Math')">
+                    <i class="fas fa-calculator"></i>
+                    Math
+                </div>
+                <div class="subject-card" onclick="startChat('English')">
+                    <i class="fas fa-book-open"></i>
+                    English
+                </div>
+                <div class="subject-card" onclick="startChat('Science')">
+                    <i class="fas fa-flask"></i>
+                    Science
+                </div>
+                <div class="subject-card" onclick="startChat('Filipino')">
+                    <i class="fas fa-language"></i>
+                    Filipino
+                </div>
+                <div class="subject-card" onclick="startChat('Social Studies')">
+                    <i class="fas fa-globe"></i>
+                    Social Studies
+                </div>
+                <div class="subject-card" onclick="startChat('History')">
+                    <i class="fas fa-landmark"></i>
+                    History
+                </div>
+                <div class="subject-card" onclick="startChat('Geography')">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Geography
+                </div>
+                <!-- Add more subjects here -->
+            </div>
+        </div>
+
+        <div class="input-group mt-4" id="questionInput" style="display: none;">
+            <input type="text" id="inputbox"
+                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                placeholder="Type your question...">
+            <div class="input-group-append mt-2 md:mt-0">
+                <button onclick="sendMessage()"
+                    class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline w-full md:w-auto"><i
+                        class="fas fa-paper-plane"></i> Send</button>
+            </div>
+        </div>
+
+        <div id="optionsDiv" class="mt-4 hidden">
+            <div class="options-grid">
+                <button onclick="askAnotherQuestion()" class="ask-question">
+                    <i class="fas fa-question mr-2"></i>
+                    Ask Another Question
+                </button>
+                <button onclick="chooseNewSubject()" class="new-subject">
+                    <i class="fas fa-book mr-2"></i>
+                    Choose New Subject
+                </button>
+                <button onclick="endChat()" class="end-chat">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    End Chat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        let selectedSubject = "";
+        let lastPrompt = ""; // Track the last prompt
+
+        // Function to load chat history from localStorage
+        function loadChatHistory() {
+            const chatHistory = localStorage.getItem('chatHistory');
+            const storedSubject = localStorage.getItem('selectedSubject');
+
+            if (chatHistory) {
+                document.getElementById('chatbox').innerHTML = chatHistory;
+            }
+
+            if (storedSubject) {
+                selectedSubject = storedSubject;
+                document.getElementById('subjectSelectDiv').style.display = 'none';
+                document.getElementById('questionInput').style.display = 'none';
+                document.getElementById('optionsDiv').classList.remove('hidden');
+                //Confirm subject on reload
+                document.getElementById('chatbox').innerHTML += `<div class="message bot-message">Okay, let's continue with ${selectedSubject}.</div>`;
+                localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+
+            } else {
+                document.getElementById('questionInput').style.display = 'none';
+                document.getElementById('optionsDiv').classList.add('hidden');
+                document.getElementById('subjectSelectDiv').style.display = 'block';
+            }
+        }
+
+        function startChat(subject) {
+            selectedSubject = subject;
+            localStorage.setItem('selectedSubject', selectedSubject);
+            document.getElementById('subjectSelectDiv').style.display = 'none';
+            document.getElementById('questionInput').style.display = 'flex';
+            document.getElementById('optionsDiv').classList.add('hidden');
+            document.getElementById('chatbox').innerHTML += `<div class="message bot-message">Okay, let's focus on ${selectedSubject}.  What's your biggest question about ${selectedSubject} today?</div>`; // More engaging prompt
+            localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+            lastPrompt = "What's your biggest question about " + selectedSubject + " today?"; // Track the prompt
+        }
+
+        async function sendMessage() {
+            const message = document.getElementById('inputbox').value.trim();
+
+            if (message === "") return;
+
+            document.getElementById('chatbox').innerHTML += `<div class="message user-message"><strong>You:</strong> ${message}</div>`;
+            document.getElementById('inputbox').value = "";
+
+            document.getElementById('questionInput').style.display = 'none';
+
+            const typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('message', 'bot-message');
+            typingIndicator.id = 'typingIndicator';
+            typingIndicator.innerHTML = 'Tutor is thinking <span class="typing-indicator"></span><span class="typing-indicator"></span><span class="typing-indicator"></span>';
+            document.getElementById('chatbox').appendChild(typingIndicator);
+
+            document.getElementById('chatbox').scrollTop = document.getElementById('chatbox').scrollHeight;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        subject: selectedSubject
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const botResponse = data.response;
+
+                typingIndicator.remove();
+
+                document.getElementById('chatbox').innerHTML += `<div class="message bot-message"><strong>Tutor:</strong> ${botResponse}</div>`;
+
+                document.getElementById('optionsDiv').classList.remove('hidden');
+
+                localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+
+            } catch (error) {
+                console.error("There was an error sending the message:", error);
+                if (document.getElementById('typingIndicator')) {
+                    document.getElementById('typingIndicator').remove();
+                }
+                document.getElementById('chatbox').innerHTML += `<div class="message bot-message bg-red-100 text-red-700">Sorry, there was an error communicating with the server. Please check your internet connection and try again.</div>`; // Improved error message
+            }
+
+            document.getElementById('chatbox').scrollTop = document.getElementById('chatbox').scrollHeight;
+        }
+
+        function askAnotherQuestion() {
+            document.getElementById('optionsDiv').classList.add('hidden');
+            document.getElementById('questionInput').style.display = 'flex';
+            document.getElementById('inputbox').focus();
+        }
+
+        function chooseNewSubject() {
+            localStorage.removeItem('selectedSubject');
+            document.getElementById('optionsDiv').classList.add('hidden');
+            document.getElementById('questionInput').style.display = 'none';
+            document.getElementById('subjectSelectDiv').style.display = 'block';
+            document.getElementById('chatbox').innerHTML = `<div class="message bot-message">Okay, which subject would you like to discuss now?</div>`;
+            localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+        }
+
+        function endChat() {
+            localStorage.removeItem('chatHistory');
+            localStorage.removeItem('selectedSubject');
+            document.getElementById('optionsDiv').classList.add('hidden');
+            document.getElementById('questionInput').style.display = 'none';
+            document.getElementById('subjectSelectDiv').style.display = 'block';
+            document.getElementById('chatbox').innerHTML = `<div class="message bot-message">Okay, goodbye! Feel free to return if you need help with another subject.</div>`;
+            localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+            selectedSubject = ""; // Reset selectedSubject
+        }
+
+        document.getElementById('inputbox').addEventListener("keyup", function (event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        // Load chat history on page load
+        loadChatHistory();
+
+        //Help Command
+        function helpCommand() {
+            document.getElementById('chatbox').innerHTML += `<div class="message bot-message">I am a K-12 tutoring chatbot.  Select a subject, then ask me any question about that subject.  Type 'help' for this message.</div>`;
+            localStorage.setItem('chatHistory', document.getElementById('chatbox').innerHTML);
+        }
+
+        //Event listener for help command
+        document.getElementById('inputbox').addEventListener("keyup", function (event) {
+            if (event.key === "Enter") {
+                if (document.getElementById('inputbox').value.trim().toLowerCase() === "help") {
+                    helpCommand();
+                    document.getElementById('inputbox').value = "";
+                    document.getElementById('questionInput').style.display = 'none';
+                    document.getElementById('optionsDiv').classList.remove('hidden');
+                }
+            }
+        });
+
+        // Persist Subject
+        if (selectedSubject) {
+            document.getElementById('subjectSelectDiv').style.display = 'none';
+            document.getElementById('questionInput').style.display = 'flex';
+            document.getElementById('optionsDiv').classList.add('hidden');
+        }
+    </script>
+</body>
+
+</html>
